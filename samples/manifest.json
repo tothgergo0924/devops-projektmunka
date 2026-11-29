@@ -1,0 +1,921 @@
+{
+  "format_version": 1,
+  "spec": "docs/csv-formatum.md",
+  "generator": "tools/gen_csv.py samples",
+  "seed": 20261129,
+  "note": "A fájlonkénti 'expected' üres felhasználói fiókba történő importot feltételez.",
+  "files": {
+    "01-minimal.csv": {
+      "description": "Öt egyszerű, érvényes tétel (ISO dátum, tizedesvessző).",
+      "size_bytes": 276,
+      "expected": {
+        "status": "COMPLETED",
+        "total_rows": 5,
+        "imported": 5,
+        "duplicates": 0,
+        "errors": 0,
+        "error_lines": [],
+        "monthly_totals": {
+          "2024-11": {
+            "HUF": {
+              "count": 5,
+              "income": "650000.00",
+              "expense": "-28520.00",
+              "net": "621480.00"
+            }
+          }
+        }
+      }
+    },
+    "02-egy-honap-2026-08.csv": {
+      "description": "Egy teljes hónap tipikus forgalommal (2026. augusztus).",
+      "size_bytes": 9833,
+      "expected": {
+        "status": "COMPLETED",
+        "total_rows": 207,
+        "imported": 207,
+        "duplicates": 0,
+        "errors": 0,
+        "error_lines": [],
+        "monthly_totals": {
+          "2026-08": {
+            "HUF": {
+              "count": 207,
+              "income": "650000.00",
+              "expense": "-2749870.00",
+              "net": "-2099870.00"
+            }
+          }
+        }
+      }
+    },
+    "03-negyedev-2026-q2.csv": {
+      "description": "Egy negyedév (2026. április–június), havi kimutatás teszteléséhez.",
+      "size_bytes": 29709,
+      "expected": {
+        "status": "COMPLETED",
+        "total_rows": 616,
+        "imported": 616,
+        "duplicates": 0,
+        "errors": 0,
+        "error_lines": [],
+        "monthly_totals": {
+          "2026-04": {
+            "HUF": {
+              "count": 205,
+              "income": "650000.00",
+              "expense": "-2675500.00",
+              "net": "-2025500.00"
+            }
+          },
+          "2026-05": {
+            "HUF": {
+              "count": 204,
+              "income": "650000.00",
+              "expense": "-2809590.00",
+              "net": "-2159590.00"
+            }
+          },
+          "2026-06": {
+            "HUF": {
+              "count": 207,
+              "income": "650000.00",
+              "expense": "-3125170.00",
+              "net": "-2475170.00"
+            }
+          }
+        }
+      }
+    },
+    "04-teljes-ev-2025.csv": {
+      "description": "Egy teljes év (2025), nagyobb, de még commitolható méret.",
+      "size_bytes": 116061,
+      "expected": {
+        "status": "COMPLETED",
+        "total_rows": 2414,
+        "imported": 2414,
+        "duplicates": 0,
+        "errors": 0,
+        "error_lines": [],
+        "monthly_totals": {
+          "2025-01": {
+            "HUF": {
+              "count": 206,
+              "income": "650000.00",
+              "expense": "-2962280.00",
+              "net": "-2312280.00"
+            }
+          },
+          "2025-02": {
+            "HUF": {
+              "count": 191,
+              "income": "650000.00",
+              "expense": "-2704400.00",
+              "net": "-2054400.00"
+            }
+          },
+          "2025-03": {
+            "HUF": {
+              "count": 196,
+              "income": "650000.00",
+              "expense": "-2590550.00",
+              "net": "-1940550.00"
+            }
+          },
+          "2025-04": {
+            "HUF": {
+              "count": 187,
+              "income": "650000.00",
+              "expense": "-3046580.00",
+              "net": "-2396580.00"
+            }
+          },
+          "2025-05": {
+            "HUF": {
+              "count": 199,
+              "income": "650000.00",
+              "expense": "-2585430.00",
+              "net": "-1935430.00"
+            }
+          },
+          "2025-06": {
+            "HUF": {
+              "count": 203,
+              "income": "650000.00",
+              "expense": "-2861410.00",
+              "net": "-2211410.00"
+            }
+          },
+          "2025-07": {
+            "HUF": {
+              "count": 200,
+              "income": "650000.00",
+              "expense": "-2683530.00",
+              "net": "-2033530.00"
+            }
+          },
+          "2025-08": {
+            "HUF": {
+              "count": 206,
+              "income": "650000.00",
+              "expense": "-2917600.00",
+              "net": "-2267600.00"
+            }
+          },
+          "2025-09": {
+            "HUF": {
+              "count": 214,
+              "income": "650000.00",
+              "expense": "-3444060.00",
+              "net": "-2794060.00"
+            }
+          },
+          "2025-10": {
+            "HUF": {
+              "count": 202,
+              "income": "650000.00",
+              "expense": "-2648350.00",
+              "net": "-1998350.00"
+            }
+          },
+          "2025-11": {
+            "HUF": {
+              "count": 206,
+              "income": "650000.00",
+              "expense": "-3270680.00",
+              "net": "-2620680.00"
+            }
+          },
+          "2025-12": {
+            "HUF": {
+              "count": 204,
+              "income": "650000.00",
+              "expense": "-2722040.00",
+              "net": "-2072040.00"
+            }
+          }
+        }
+      }
+    },
+    "05-tobb-penznem-2026-07.csv": {
+      "description": "HUF mellett EUR, USD, GBP és CHF tételek; egy kisbetűs (eur) pénznemkód is.",
+      "size_bytes": 6146,
+      "expected": {
+        "status": "COMPLETED",
+        "total_rows": 131,
+        "imported": 131,
+        "duplicates": 0,
+        "errors": 0,
+        "error_lines": [],
+        "monthly_totals": {
+          "2026-07": {
+            "CHF": {
+              "count": 1,
+              "income": "0.00",
+              "expense": "-18.00",
+              "net": "-18.00"
+            },
+            "EUR": {
+              "count": 26,
+              "income": "0.00",
+              "expense": "-2107.60",
+              "net": "-2107.60"
+            },
+            "GBP": {
+              "count": 1,
+              "income": "0.00",
+              "expense": "-42.50",
+              "net": "-42.50"
+            },
+            "HUF": {
+              "count": 94,
+              "income": "650000.00",
+              "expense": "-1378250.00",
+              "net": "-728250.00"
+            },
+            "USD": {
+              "count": 9,
+              "income": "0.00",
+              "expense": "-122.31",
+              "net": "-122.31"
+            }
+          }
+        }
+      }
+    },
+    "06-bom-crlf.csv": {
+      "description": "UTF-8 BOM és Windows-sorvég (CRLF).",
+      "size_bytes": 2889,
+      "expected": {
+        "status": "COMPLETED",
+        "total_rows": 58,
+        "imported": 58,
+        "duplicates": 0,
+        "errors": 0,
+        "error_lines": [],
+        "monthly_totals": {
+          "2026-03": {
+            "HUF": {
+              "count": 58,
+              "income": "650000.00",
+              "expense": "-964230.00",
+              "net": "-314230.00"
+            }
+          }
+        }
+      }
+    },
+    "07-magyar-datum-tizedespont.csv": {
+      "description": "Ugyanazok a tételek, mint a 06-ban, de magyar dátummal (2026.03.05.), tizedesponttal és szóköz/NBSP ezreselválasztóval. A 06 után feltöltve minden sor duplikátum.",
+      "size_bytes": 3141,
+      "expected": {
+        "status": "COMPLETED",
+        "total_rows": 58,
+        "imported": 58,
+        "duplicates": 0,
+        "errors": 0,
+        "error_lines": [],
+        "monthly_totals": {
+          "2026-03": {
+            "HUF": {
+              "count": 58,
+              "income": "650000.00",
+              "expense": "-964230.00",
+              "net": "-314230.00"
+            }
+          }
+        }
+      }
+    },
+    "08-idezojeles-mezok.csv": {
+      "description": "Idézőjeles mezők: pontosvessző és dupla idézőjel a leírásban és a partnerben, illetve teljesen idézőjelezett sorok.",
+      "size_bytes": 2188,
+      "expected": {
+        "status": "COMPLETED",
+        "total_rows": 37,
+        "imported": 37,
+        "duplicates": 0,
+        "errors": 0,
+        "error_lines": [],
+        "monthly_totals": {
+          "2026-02": {
+            "HUF": {
+              "count": 37,
+              "income": "650000.00",
+              "expense": "-782350.00",
+              "net": "-132350.00"
+            }
+          }
+        }
+      }
+    },
+    "09-ekezetes-szovegek.csv": {
+      "description": "Magyar ékezetek (ő, ű), nagybetűs ékezetek, €, gondolatjel.",
+      "size_bytes": 2909,
+      "expected": {
+        "status": "COMPLETED",
+        "total_rows": 38,
+        "imported": 38,
+        "duplicates": 0,
+        "errors": 0,
+        "error_lines": [],
+        "monthly_totals": {
+          "2026-02": {
+            "HUF": {
+              "count": 38,
+              "income": "0.00",
+              "expense": "-444540.00",
+              "net": "-444540.00"
+            }
+          }
+        }
+      }
+    },
+    "10-felcserelt-oszlopok-ekezetes-fejlec.csv": {
+      "description": "Eltérő oszlopsorrend és ékezetes, nagybetűs fejléc (Leírás;Összeg;Dátum;Partner;Pénznem).",
+      "size_bytes": 2332,
+      "expected": {
+        "status": "COMPLETED",
+        "total_rows": 48,
+        "imported": 48,
+        "duplicates": 0,
+        "errors": 0,
+        "error_lines": [],
+        "monthly_totals": {
+          "2026-01": {
+            "HUF": {
+              "count": 48,
+              "income": "650000.00",
+              "expense": "-852300.00",
+              "net": "-202300.00"
+            }
+          }
+        }
+      }
+    },
+    "11-azonos-tetelek-egy-napon.csv": {
+      "description": "Azonos tételek ugyanazon a napon (3 kávé, 2 jegy): mind külön tétel, nem duplikátum.",
+      "size_bytes": 380,
+      "expected": {
+        "status": "COMPLETED",
+        "total_rows": 7,
+        "imported": 7,
+        "duplicates": 0,
+        "errors": 0,
+        "error_lines": [],
+        "monthly_totals": {
+          "2026-01": {
+            "HUF": {
+              "count": 7,
+              "income": "0.00",
+              "expense": "-19330.00",
+              "net": "-19330.00"
+            }
+          }
+        }
+      }
+    },
+    "12-ures-partner.csv": {
+      "description": "Minden harmadik sorban üres a partner mező (érvényes).",
+      "size_bytes": 1722,
+      "expected": {
+        "status": "COMPLETED",
+        "total_rows": 36,
+        "imported": 36,
+        "duplicates": 0,
+        "errors": 0,
+        "error_lines": [],
+        "monthly_totals": {
+          "2026-01": {
+            "HUF": {
+              "count": 36,
+              "income": "0.00",
+              "expense": "-511180.00",
+              "net": "-511180.00"
+            }
+          }
+        }
+      }
+    },
+    "13-extra-oszlop.csv": {
+      "description": "Ismeretlen plusz oszlop (megjegyzes): figyelmen kívül marad.",
+      "size_bytes": 2133,
+      "expected": {
+        "status": "COMPLETED",
+        "total_rows": 36,
+        "imported": 36,
+        "duplicates": 0,
+        "errors": 0,
+        "error_lines": [],
+        "monthly_totals": {
+          "2024-12": {
+            "HUF": {
+              "count": 36,
+              "income": "650000.00",
+              "expense": "-753640.00",
+              "net": "-103640.00"
+            }
+          }
+        }
+      }
+    },
+    "14-ures-sorok.csv": {
+      "description": "Üres és csak whitespace-t tartalmazó sorok a fájl közepén és végén: kimaradnak, nem számítanak sornak.",
+      "size_bytes": 1119,
+      "expected": {
+        "status": "COMPLETED",
+        "total_rows": 23,
+        "imported": 23,
+        "duplicates": 0,
+        "errors": 0,
+        "error_lines": [],
+        "monthly_totals": {
+          "2024-12": {
+            "HUF": {
+              "count": 23,
+              "income": "0.00",
+              "expense": "-396810.00",
+              "net": "-396810.00"
+            }
+          }
+        }
+      }
+    },
+    "20-atfedes-oktober.csv": {
+      "description": "Átfedő exportok, első rész: 2026. október 1–31.",
+      "size_bytes": 9774,
+      "expected": {
+        "status": "COMPLETED",
+        "total_rows": 205,
+        "imported": 205,
+        "duplicates": 0,
+        "errors": 0,
+        "error_lines": [],
+        "monthly_totals": {
+          "2026-10": {
+            "HUF": {
+              "count": 205,
+              "income": "650000.00",
+              "expense": "-2886390.00",
+              "net": "-2236390.00"
+            }
+          }
+        }
+      }
+    },
+    "21-atfedes-okt15-nov15.csv": {
+      "description": "Átfedő exportok, második rész: 2026. október 15. – november 15. A 20 után feltöltve az október 15–31. közötti sorok duplikátumok.",
+      "size_bytes": 10569,
+      "expected": {
+        "status": "COMPLETED",
+        "total_rows": 223,
+        "imported": 223,
+        "duplicates": 0,
+        "errors": 0,
+        "error_lines": [],
+        "monthly_totals": {
+          "2026-10": {
+            "HUF": {
+              "count": 118,
+              "income": "0.00",
+              "expense": "-1759380.00",
+              "net": "-1759380.00"
+            }
+          },
+          "2026-11": {
+            "HUF": {
+              "count": 105,
+              "income": "650000.00",
+              "expense": "-1338180.00",
+              "net": "-688180.00"
+            }
+          }
+        }
+      }
+    },
+    "30-hibas-sorok.csv": {
+      "description": "Vegyes sorhibák (dátum, összeg, pénznem, leírás, mezőszám, idézőjel): részleges import.",
+      "size_bytes": 4527,
+      "expected": {
+        "status": "COMPLETED_WITH_ERRORS",
+        "total_rows": 93,
+        "imported": 81,
+        "duplicates": 0,
+        "errors": 12,
+        "error_lines": [
+          {
+            "line": 6,
+            "code": "DATE_INVALID"
+          },
+          {
+            "line": 11,
+            "code": "DATE_INVALID"
+          },
+          {
+            "line": 24,
+            "code": "DATE_INVALID"
+          },
+          {
+            "line": 34,
+            "code": "AMOUNT_INVALID"
+          },
+          {
+            "line": 47,
+            "code": "AMOUNT_INVALID"
+          },
+          {
+            "line": 51,
+            "code": "AMOUNT_INVALID"
+          },
+          {
+            "line": 58,
+            "code": "AMOUNT_OUT_OF_RANGE"
+          },
+          {
+            "line": 70,
+            "code": "CURRENCY_INVALID"
+          },
+          {
+            "line": 79,
+            "code": "CURRENCY_INVALID"
+          },
+          {
+            "line": 85,
+            "code": "DESCRIPTION_MISSING"
+          },
+          {
+            "line": 89,
+            "code": "FIELD_COUNT"
+          },
+          {
+            "line": 92,
+            "code": "ROW_MALFORMED"
+          }
+        ],
+        "monthly_totals": {
+          "2026-09": {
+            "HUF": {
+              "count": 81,
+              "income": "650000.00",
+              "expense": "-1173180.00",
+              "net": "-523180.00"
+            }
+          }
+        }
+      }
+    },
+    "31-hibas-sorok-javitott.csv": {
+      "description": "A 30 javított változata. A 30 után feltöltve csak a korábban hibás sorok kerülnek be, a többi duplikátum.",
+      "size_bytes": 4566,
+      "expected": {
+        "status": "COMPLETED",
+        "total_rows": 93,
+        "imported": 93,
+        "duplicates": 0,
+        "errors": 0,
+        "error_lines": [],
+        "monthly_totals": {
+          "2026-09": {
+            "HUF": {
+              "count": 93,
+              "income": "650000.00",
+              "expense": "-1317960.00",
+              "net": "-667960.00"
+            }
+          }
+        }
+      }
+    },
+    "32-hianyzo-oszlop-a-fejlecben.csv": {
+      "description": "A fejlécből hiányzik a penznem oszlop.",
+      "size_bytes": 508,
+      "expected": {
+        "status": "FAILED",
+        "failure": "HEADER_INVALID"
+      }
+    },
+    "33-ures-fajl.csv": {
+      "description": "0 bájtos fájl.",
+      "size_bytes": 0,
+      "expected": {
+        "status": "FAILED",
+        "failure": "EMPTY_FILE"
+      }
+    },
+    "34-csak-fejlec.csv": {
+      "description": "Csak fejléc, adatsor nélkül: sikeres, 0 tétel.",
+      "size_bytes": 36,
+      "expected": {
+        "status": "COMPLETED",
+        "total_rows": 0,
+        "imported": 0,
+        "duplicates": 0,
+        "errors": 0,
+        "error_lines": [],
+        "monthly_totals": {}
+      }
+    },
+    "35-latin2-kodolas.csv": {
+      "description": "Windows-1250 (Latin-2) kódolású fájl ékezetekkel: nem UTF-8.",
+      "size_bytes": 573,
+      "expected": {
+        "status": "FAILED",
+        "failure": "ENCODING_INVALID"
+      }
+    },
+    "36-vesszo-elvalaszto.csv": {
+      "description": "Vessző az elválasztó pontosvessző helyett.",
+      "size_bytes": 553,
+      "expected": {
+        "status": "FAILED",
+        "failure": "HEADER_INVALID"
+      }
+    },
+    "37-hatarertekek.csv": {
+      "description": "Határértékek: szökőnap, dátumtartomány, maximális/minimális összeg, előjel, ezreselválasztó, kisbetűs pénznem, 500/200 karakteres mezők, szóközök a mezők körül.",
+      "size_bytes": 2393,
+      "expected": {
+        "status": "COMPLETED_WITH_ERRORS",
+        "total_rows": 22,
+        "imported": 11,
+        "duplicates": 0,
+        "errors": 11,
+        "error_lines": [
+          {
+            "line": 3,
+            "code": "DATE_INVALID"
+          },
+          {
+            "line": 5,
+            "code": "DATE_INVALID"
+          },
+          {
+            "line": 7,
+            "code": "DATE_INVALID"
+          },
+          {
+            "line": 9,
+            "code": "AMOUNT_OUT_OF_RANGE"
+          },
+          {
+            "line": 11,
+            "code": "AMOUNT_OUT_OF_RANGE"
+          },
+          {
+            "line": 12,
+            "code": "AMOUNT_OUT_OF_RANGE"
+          },
+          {
+            "line": 15,
+            "code": "AMOUNT_INVALID"
+          },
+          {
+            "line": 16,
+            "code": "AMOUNT_INVALID"
+          },
+          {
+            "line": 18,
+            "code": "CURRENCY_INVALID"
+          },
+          {
+            "line": 20,
+            "code": "DESCRIPTION_TOO_LONG"
+          },
+          {
+            "line": 22,
+            "code": "PARTNER_TOO_LONG"
+          }
+        ],
+        "monthly_totals": {
+          "1900-01": {
+            "HUF": {
+              "count": 1,
+              "income": "0.00",
+              "expense": "-100.00",
+              "net": "-100.00"
+            }
+          },
+          "2026-06": {
+            "EUR": {
+              "count": 1,
+              "income": "0.00",
+              "expense": "-0.01",
+              "net": "-0.01"
+            },
+            "HUF": {
+              "count": 7,
+              "income": "500.00",
+              "expense": "-1001236006.99",
+              "net": "-1001235506.99"
+            }
+          },
+          "2028-02": {
+            "HUF": {
+              "count": 1,
+              "income": "0.00",
+              "expense": "-12990.00",
+              "net": "-12990.00"
+            }
+          },
+          "2100-12": {
+            "HUF": {
+              "count": 1,
+              "income": "0.00",
+              "expense": "-100.00",
+              "net": "-100.00"
+            }
+          }
+        }
+      }
+    },
+    "38-hibas-sorszerkezet.csv": {
+      "description": "Sorszerkezeti hibák: kevés/sok mező, lezáratlan idézőjel, szemét a záró idézőjel után, 10 000 karakternél hosszabb sor, csak szóközből álló leírás.",
+      "size_bytes": 11820,
+      "expected": {
+        "status": "COMPLETED_WITH_ERRORS",
+        "total_rows": 38,
+        "imported": 32,
+        "duplicates": 0,
+        "errors": 6,
+        "error_lines": [
+          {
+            "line": 5,
+            "code": "FIELD_COUNT"
+          },
+          {
+            "line": 7,
+            "code": "FIELD_COUNT"
+          },
+          {
+            "line": 10,
+            "code": "ROW_MALFORMED"
+          },
+          {
+            "line": 14,
+            "code": "ROW_MALFORMED"
+          },
+          {
+            "line": 18,
+            "code": "ROW_MALFORMED"
+          },
+          {
+            "line": 36,
+            "code": "DESCRIPTION_MISSING"
+          }
+        ],
+        "monthly_totals": {
+          "2024-10": {
+            "HUF": {
+              "count": 32,
+              "income": "650000.00",
+              "expense": "-581220.00",
+              "net": "68780.00"
+            }
+          }
+        }
+      }
+    }
+  },
+  "scenarios": [
+    {
+      "name": "ujrafeltoltes-ugyanaz-a-fajl",
+      "description": "Ugyanazt a fájlt kétszer tölti fel ugyanaz a felhasználó: a második importban minden sor duplikátum.",
+      "steps": [
+        {
+          "user": "anna",
+          "file": "02-egy-honap-2026-08.csv",
+          "expected": {
+            "status": "COMPLETED",
+            "total_rows": 207,
+            "imported": 207,
+            "duplicates": 0,
+            "errors": 0
+          }
+        },
+        {
+          "user": "anna",
+          "file": "02-egy-honap-2026-08.csv",
+          "expected": {
+            "status": "COMPLETED",
+            "total_rows": 207,
+            "imported": 0,
+            "duplicates": 207,
+            "errors": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "atfedo-exportok",
+      "description": "Két, időben átfedő export: a második importban csak az átfedés nélküli napok tételei újak.",
+      "steps": [
+        {
+          "user": "anna",
+          "file": "20-atfedes-oktober.csv",
+          "expected": {
+            "status": "COMPLETED",
+            "total_rows": 205,
+            "imported": 205,
+            "duplicates": 0,
+            "errors": 0
+          }
+        },
+        {
+          "user": "anna",
+          "file": "21-atfedes-okt15-nov15.csv",
+          "expected": {
+            "status": "COMPLETED",
+            "total_rows": 223,
+            "imported": 105,
+            "duplicates": 118,
+            "errors": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "hibas-majd-javitott",
+      "description": "Hibás fájl, majd a javított változata: másodszorra csak a korábban hibás sorok kerülnek be.",
+      "steps": [
+        {
+          "user": "anna",
+          "file": "30-hibas-sorok.csv",
+          "expected": {
+            "status": "COMPLETED_WITH_ERRORS",
+            "total_rows": 93,
+            "imported": 81,
+            "duplicates": 0,
+            "errors": 12
+          }
+        },
+        {
+          "user": "anna",
+          "file": "31-hibas-sorok-javitott.csv",
+          "expected": {
+            "status": "COMPLETED",
+            "total_rows": 93,
+            "imported": 12,
+            "duplicates": 81,
+            "errors": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "mas-formatum-ugyanazok-a-tetelek",
+      "description": "Ugyanazok a tételek más formázással (dátum, tizedesjel, ezreselválasztó, BOM, sorvég): a normalizálás miatt mind duplikátum.",
+      "steps": [
+        {
+          "user": "anna",
+          "file": "06-bom-crlf.csv",
+          "expected": {
+            "status": "COMPLETED",
+            "total_rows": 58,
+            "imported": 58,
+            "duplicates": 0,
+            "errors": 0
+          }
+        },
+        {
+          "user": "anna",
+          "file": "07-magyar-datum-tizedespont.csv",
+          "expected": {
+            "status": "COMPLETED",
+            "total_rows": 58,
+            "imported": 0,
+            "duplicates": 58,
+            "errors": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "ket-felhasznalo-ugyanaz-a-fajl",
+      "description": "Két különböző felhasználó ugyanazt a fájlt tölti fel: felhasználók között nincs duplikátumszűrés.",
+      "steps": [
+        {
+          "user": "anna",
+          "file": "02-egy-honap-2026-08.csv",
+          "expected": {
+            "status": "COMPLETED",
+            "total_rows": 207,
+            "imported": 207,
+            "duplicates": 0,
+            "errors": 0
+          }
+        },
+        {
+          "user": "bela",
+          "file": "02-egy-honap-2026-08.csv",
+          "expected": {
+            "status": "COMPLETED",
+            "total_rows": 207,
+            "imported": 207,
+            "duplicates": 0,
+            "errors": 0
+          }
+        }
+      ]
+    }
+  ]
+}
