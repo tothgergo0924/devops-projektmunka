@@ -1,0 +1,16 @@
+# Normalise line endings to LF in the repository, so shell scripts and YAML work the same
+# from Windows, WSL and the CI runners.
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Sample CSV files are test fixtures: their exact bytes (UTF-8 BOM, CRLF, Windows-1250)
+# are part of what they test, so git must not convert them.
+samples/*.csv -text
+
+*.png binary
+*.jpg binary
+*.gif binary
+*.jar binary

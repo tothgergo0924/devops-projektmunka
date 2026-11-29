@@ -1,0 +1,39 @@
+# --- Build output -------------------------------------------------------------
+target/
+.mvn/wrapper/maven-wrapper.jar
+frontend/dist/
+frontend/.angular/
+frontend/node/
+node_modules/
+*.class
+
+# --- IDE / OS -----------------------------------------------------------------
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# --- Local secrets and environment (never commit real or generated secrets) -----
+.local-secrets/
+.env
+*.env.local
+
+# --- OpenTofu: state and plans can contain secrets; the lock file IS committed ----
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+
+# --- Generated large test data ----------------------------------------------------
+samples/perf/
+
+# --- Python -------------------------------------------------------------------
+__pycache__/
+*.pyc
+.venv/
+
+# --- Logs and raw run output (curated evidence goes to docs/evidence/) -----------
+*.log
+tests/load/results/
