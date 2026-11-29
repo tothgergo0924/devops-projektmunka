@@ -36,7 +36,9 @@ böngésző (Angular 21) ──► Spring Boot alkalmazás (2 példány) ──�
 | Egy alkalmazás, nem mikroszolgáltatások | Egy embernek ennyi üzemeltethető |
 | A job-sor a PostgreSQL-ben, nincs üzenetsor | Eggyel kevesebb komponens |
 | A feltöltött fájl darabolva a DB-ben, nincs fájltároló | Eggyel kevesebb komponens, és a példányok így könnyen osztoznak rajta |
-| HTTP Basic hitelesítés | A legegyszerűbb működő megoldás egy API-hoz és egy SPA-hoz |
+| HTTP Basic hitelesítés | A legegyszerűbb működő megoldás egy API-hoz és egy SPA-hoz; a sikeres jelszóellenőrzést 5 percig megjegyzi, mert a bcrypt minden kérésnél lassú lenne |
+| JPA (Hibernate) entitásokkal és Spring Data repository-kkal | Megszokott Spring-megoldás; a job lefoglalása `PESSIMISTIC_WRITE` + `SKIP LOCKED`, az átvétel védelme `@Version` |
+| A táblákat a Hibernate hozza létre az entitásokból (`ddl-auto=update`) | Nincs külön migrációs eszköz. A Hibernate csak bővít (új tábla, új oszlop), ezért visszaállításkor a régi verzió is működik |
 | Az Angular a jar része | Egy build, egy image, nincs CORS |
 | Egy kind klaszter, benne `staging` és `prod` namespace | Elfér 16 GB RAM-on |
 

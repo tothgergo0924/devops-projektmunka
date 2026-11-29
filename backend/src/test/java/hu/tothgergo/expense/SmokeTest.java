@@ -13,7 +13,9 @@ import org.springframework.context.annotation.Import;
 
 /** Starts the whole application against a real PostgreSQL and checks the three entry points. */
 @Import(TestcontainersConfiguration.class)
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+// Same properties as the other application tests, so they all share one context and one database.
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
+        "expense.import.worker-enabled=false", "expense.import.part-lines=100"})
 class SmokeTest {
 
     @Value("${local.server.port}")
