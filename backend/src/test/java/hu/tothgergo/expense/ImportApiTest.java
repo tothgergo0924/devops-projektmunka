@@ -4,6 +4,8 @@ import static hu.tothgergo.expense.TestApi.intOf;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import hu.tothgergo.expense.importing.ImportWorker;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +34,9 @@ class ImportApiTest {
 
     @Autowired
     ImportWorker worker;
+
+    @Autowired
+    MeterRegistry metrics;
 
     static Stream<Arguments> sampleFiles() {
         return Samples.files().entrySet().stream().map(e -> Arguments.of(e.getKey(), e.getValue()));
@@ -96,6 +101,19 @@ class ImportApiTest {
             Map<String, Object> job = processAndGet(api, api.upload(file, Samples.bytes(file)));
             assertCounts(job, (Map<String, Object>) step.get("expected"));
         }
+    }
+
+    @Test
+    void aFinishedImportIsMeasuredForTheSlo() {
+        long before = smallImportsMeasured();
+        TestApi api = TestApi.newUser(port);
+        processAndGet(api, api.upload("01-minimal.csv", Samples.bytes("01-minimal.csv")));
+        assertThat(smallImportsMeasured()).isEqualTo(before + 1);
+    }
+
+    private long smallImportsMeasured() {
+        return metrics.find("expense.import.duration").tag("size", "small").timers().stream()
+                .mapToLong(Timer::count).sum();
     }
 
     @Test

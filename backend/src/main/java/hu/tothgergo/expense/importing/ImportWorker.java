@@ -3,9 +3,12 @@ package hu.tothgergo.expense.importing;
 import hu.tothgergo.expense.ledger.BankTransaction;
 import hu.tothgergo.expense.ledger.BankTransactionRepository;
 import hu.tothgergo.expense.ledger.Categorizer;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -39,12 +42,16 @@ import org.springframework.transaction.support.TransactionTemplate;
  *       is older than {@code staleAfter} is taken over by another instance, which continues
  *       from {@code nextPart}. The old owner's next commit then fails ({@code @Version}).
  *   <li>Rows whose fingerprint the user already has are counted as duplicates and not stored.
+ *   <li>Every finished import is measured ({@code expense.import.duration}): this is the import SLI.
  * </ul>
  */
 @Service
 public class ImportWorker {
 
     private static final Logger log = LoggerFactory.getLogger(ImportWorker.class);
+
+    /** Imports of at most this many rows are "small": the import SLO is about them (docs/terv.md). */
+    static final int SMALL_IMPORT_ROWS = 10_000;
 
     private final ImportJobRepository jobs;
     private final ImportPartRepository parts;
@@ -54,11 +61,12 @@ public class ImportWorker {
     private final Categorizer categorizer;
     private final TransactionTemplate tx;
     private final ImportProperties props;
+    private final MeterRegistry metrics;
     private final AtomicBoolean stopping = new AtomicBoolean(false);
 
     ImportWorker(ImportJobRepository jobs, ImportPartRepository parts, ImportErrorRepository errors,
                  ImportKeyCountRepository keyCounts, BankTransactionRepository transactions, Categorizer categorizer,
-                 TransactionTemplate tx, ImportProperties props) {
+                 TransactionTemplate tx, ImportProperties props, MeterRegistry metrics) {
         this.jobs = jobs;
         this.parts = parts;
         this.errors = errors;
@@ -67,6 +75,13 @@ public class ImportWorker {
         this.categorizer = categorizer;
         this.tx = tx;
         this.props = props;
+        this.metrics = metrics;
+        // Registered up front, so Prometheus sees every series from zero (not only from the first import).
+        for (String size : List.of("small", "large")) {
+            for (ImportStatus status : List.of(ImportStatus.COMPLETED, ImportStatus.COMPLETED_WITH_ERRORS, ImportStatus.FAILED)) {
+                durationTimer(size, status);
+            }
+        }
     }
 
     /** What the worker needs to know about the job it has taken. */
@@ -216,16 +231,33 @@ public class ImportWorker {
     }
 
     private void finish(Claim claim, String workerId, String failure) {
-        tx.executeWithoutResult(status -> {
+        ImportJob finished = tx.execute(status -> {
             ImportJob job = jobs.findById(claim.id()).orElseThrow();
             if (!workerId.equals(job.getLockedBy())) {
-                return;
+                return null;
             }
             job.finish(failure, Instant.now());
             keyCounts.deleteByJob(claim.id());
             parts.deleteByJob(claim.id());
             log.info("Import job {} finished: {}", claim.id(), job.getStatus());
+            return job;
         });
+        if (finished != null) {
+            String size = finished.getTotalRows() <= SMALL_IMPORT_ROWS ? "small" : "large";
+            durationTimer(size, finished.getStatus())
+                    .record(Duration.between(finished.getCreatedAt(), finished.getFinishedAt()));
+        }
+    }
+
+    /** Time from the upload to the end of processing. The 60 s bucket is the threshold of the SLO. */
+    private Timer durationTimer(String size, ImportStatus status) {
+        return Timer.builder("expense.import.duration")
+                .description("Time from the upload to the end of processing")
+                .tag("size", size)
+                .tag("status", status.name())
+                .serviceLevelObjectives(Duration.ofSeconds(10), Duration.ofSeconds(30), Duration.ofSeconds(60),
+                        Duration.ofMinutes(2), Duration.ofMinutes(5))
+                .register(metrics);
     }
 
     private void release(Claim claim, String workerId) {

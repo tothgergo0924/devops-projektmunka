@@ -47,6 +47,8 @@ spec:
                   key: password
             - name: JAVA_TOOL_OPTIONS
               value: "-XX:MaxRAMPercentage=75"
+            - name: LOGGING_STRUCTURED_FORMAT_CONSOLE
+              value: ecs # JSON log lines, so Loki can filter by field (level, logger)
             {{- range $name, $value := .Values.env }}
             - name: {{ $name }}
               value: {{ $value | quote }}

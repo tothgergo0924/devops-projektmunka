@@ -120,8 +120,10 @@ resource "helm_release" "argocd_apps" {
 
 output "urls" {
   value = {
-    staging = "http://localhost:8081"
-    prod    = "http://localhost:8082"
-    argocd  = "http://localhost:8090"
+    staging    = "http://localhost:8081"
+    prod       = "http://localhost:8082"
+    argocd     = "http://localhost:8090"
+    grafana    = "http://localhost:3000"
+    prometheus = "http://localhost:9090"
   }
 }

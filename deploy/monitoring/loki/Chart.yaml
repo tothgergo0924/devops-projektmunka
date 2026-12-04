@@ -1,0 +1,6 @@
+apiVersion: v2
+name: loki
+description: Loki in a single instance (monolithic), keeping the logs on local disk
+type: application
+version: 0.1.0
+appVersion: "3.7.9"

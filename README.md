@@ -4,7 +4,7 @@ Személyes költségkövető: a bankszámla CSV-exportjának feltöltése után 
 feldolgozza a tételeket, kiszűri a duplikátumokat, szabályok alapján kategorizál, és havi
 összesítőt mutat. DevOps projektmunka; a terv a [`docs/terv.md`](docs/terv.md) fájlban van.
 
-> Készül. A README a projekt előrehaladtával bővül (megfigyelhetőség, kísérletek).
+> Készül. A README a projekt előrehaladtával bővül (terhelésteszt, kísérletek).
 
 ## Futtatás helyben
 
@@ -111,6 +111,29 @@ helyi, git-ignorált state-fájlban vannak meg. Az Argo CD admin-jelszavát az A
 
 **Lebontás.** `cd infra/tofu && tofu destroy`
 
+## Megfigyelhetőség
+
+A klaszterben fut a Prometheus (metrikák, riasztások), a Grafana (dashboard), a Loki (logok)
+és a Grafana Alloy, amely a podok logjait a Lokiba küldi. A beállításaik a `deploy/monitoring/`
+mappában vannak, a telepítést az OpenTofu végzi (`infra/tofu/monitoring.tf`).
+
+| Cím | Mi |
+|---|---|
+| <http://localhost:3000> | Grafana, felhasználó: `admin`, jelszó: `tofu output -raw grafana_admin_password` (az `infra/tofu` mappában) |
+| <http://localhost:9090> | Prometheus: célpontok, szabályok, riasztások |
+
+A „Kiadásfigyelő” dashboard környezetenként (staging, prod) mutatja a két SLO-t, a maradék
+hibakeretet, a forgalmat, a válaszidőt, az importok idejét, valamint a log figyelmeztetéseit és
+hibáit.
+
+| SLO | SLI | Riasztás |
+|---|---|---|
+| Az API-kérések legalább 99,5%-a nem 5xx | `http_server_requests_seconds_count` | `ApiErrorRateHigh`: 2 percig 5% fölötti hibaarány |
+| A legfeljebb 10 000 soros importok legalább 99%-a 60 s-on belül elkészül | `expense_import_duration_seconds` (a feltöltéstől a feldolgozás végéig) | `ImportsTooSlow`: az elmúlt 30 percben 1%-nál több lassú kis import |
+
+A klaszterben az alkalmazás JSON-formátumban (ECS) logol, így a Lokiban mezők szerint lehet
+szűrni, például: `{namespace="staging", container="app"} | json | log_level="ERROR"`.
+
 ## Szerkezet
 
 | Mappa | Tartalom |
@@ -120,6 +143,6 @@ helyi, git-ignorált state-fájlban vannak meg. Az Argo CD admin-jelszavát az A
 | `samples/` | CSV-mintafájlok és az elvárt eredmények (`manifest.json`) |
 | `tests/` | `e2e.py`: végponttól végpontig tartó ellenőrzés a futó rendszer ellen |
 | `tools/` | `gen_csv.py`: a mintafájlok generátora |
-| `deploy/` | Helm chart a környezetek values-fájljaival; Argo CD alkalmazások |
-| `infra/` | OpenTofu (klaszter, Argo CD, titkok), Ansible (eszközök) |
+| `deploy/` | Helm chart a környezetek values-fájljaival; Argo CD alkalmazások; monitoring-beállítások és dashboard |
+| `infra/` | OpenTofu (klaszter, Argo CD, monitoring, titkok), Ansible (eszközök) |
 | `docs/` | Terv, CSV-formátum |
