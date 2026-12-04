@@ -1,0 +1,5 @@
+apiVersion: v2
+name: argocd-apps
+description: The two Argo CD applications (staging, prod); OpenTofu installs them once
+type: application
+version: 0.1.0

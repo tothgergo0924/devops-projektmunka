@@ -107,12 +107,14 @@ resource "helm_release" "argocd" {
   })]
 }
 
-# The Argo CD applications are plain manifests in Git (deploy/argocd). OpenTofu creates
-# them once; from then on Argo CD keeps the namespaces equal to Git.
-resource "kubectl_manifest" "argocd_app" {
-  for_each = local.environments
+# The Argo CD applications are plain manifests in Git (deploy/argocd/templates). OpenTofu
+# installs them once as a small Helm release; from then on Argo CD keeps the namespaces
+# equal to Git.
+resource "helm_release" "argocd_apps" {
+  name      = "argocd-apps"
+  namespace = "argocd"
+  chart     = "${path.module}/../../deploy/argocd"
 
-  yaml_body  = file("${path.module}/../../deploy/argocd/${each.key}.yaml")
   depends_on = [helm_release.argocd, kubernetes_secret_v1.db]
 }
 

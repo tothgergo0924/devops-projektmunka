@@ -27,30 +27,33 @@
         update_cache: true
         cache_valid_time: 86400
 
+    # Every tool version goes into its own directory under /opt/devops-tools, and
+    # /usr/local/bin links to the pinned one. The links replace whatever is already there
+    # (Docker Desktop, for example, puts its own kubectl link into /usr/local/bin).
+    - name: Directories of the tool versions
+      ansible.builtin.file:
+        path: "{{ tools_dir }}/{{ item }}"
+        state: directory
+        mode: "0755"
+      loop:
+        - "kind-{{ kind_version }}"
+        - "kubectl-{{ kubectl_version }}"
+        - "helm-{{ helm_version }}"
+        - "tofu-{{ tofu_version }}"
+
     - name: kind
       ansible.builtin.get_url:
         url: "https://github.com/kubernetes-sigs/kind/releases/download/{{ kind_version }}/kind-linux-{{ arch }}"
         checksum: "sha256:https://github.com/kubernetes-sigs/kind/releases/download/{{ kind_version }}/kind-linux-{{ arch }}.sha256sum"
-        dest: /usr/local/bin/kind
+        dest: "{{ tools_dir }}/kind-{{ kind_version }}/kind"
         mode: "0755"
 
     - name: kubectl
       ansible.builtin.get_url:
         url: "https://dl.k8s.io/release/{{ kubectl_version }}/bin/linux/{{ arch }}/kubectl"
         checksum: "sha256:https://dl.k8s.io/release/{{ kubectl_version }}/bin/linux/{{ arch }}/kubectl.sha256"
-        dest: /usr/local/bin/kubectl
+        dest: "{{ tools_dir }}/kubectl-{{ kubectl_version }}/kubectl"
         mode: "0755"
-
-    # Helm and OpenTofu come as archives: each version is unpacked into its own directory,
-    # and /usr/local/bin links to the pinned one.
-    - name: Directories of the unpacked versions
-      ansible.builtin.file:
-        path: "{{ tools_dir }}/{{ item }}"
-        state: directory
-        mode: "0755"
-      loop:
-        - "helm-{{ helm_version }}"
-        - "tofu-{{ tofu_version }}"
 
     - name: Helm – download
       ansible.builtin.get_url:
@@ -83,9 +86,12 @@
 
     - name: Links in /usr/local/bin
       ansible.builtin.file:
-        src: "{{ item.src }}"
-        dest: "/usr/local/bin/{{ item.name }}"
+        src: "{{ tools_dir }}/{{ item }}"
+        dest: "/usr/local/bin/{{ item | basename }}"
         state: link
+        force: true
       loop:
-        - { name: helm, src: "{{ tools_dir }}/helm-{{ helm_version }}/helm" }
-        - { name: tofu, src: "{{ tools_dir }}/tofu-{{ tofu_version }}/tofu" }
+        - "kind-{{ kind_version }}/kind"
+        - "kubectl-{{ kubectl_version }}/kubectl"
+        - "helm-{{ helm_version }}/helm"
+        - "tofu-{{ tofu_version }}/tofu"
