@@ -31,6 +31,13 @@ class SmokeTest {
     }
 
     @Test
+    void angularPagesCanBeOpenedDirectly() throws Exception {
+        HttpResponse<String> response = get("/importok");
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(response.body()).contains("<app-root>");
+    }
+
+    @Test
     void healthIsUp() throws Exception {
         HttpResponse<String> response = get("/actuator/health");
         assertThat(response.statusCode()).isEqualTo(200);
