@@ -317,6 +317,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "reqps",
+          "min": 0,
           "custom": {
             "lineWidth": 2,
             "fillOpacity": 10,
@@ -364,12 +365,14 @@
       "fieldConfig": {
         "defaults": {
           "unit": "percentunit",
+          "min": 0,
           "custom": {
             "lineWidth": 2,
             "fillOpacity": 10,
             "showPoints": "never",
+            "axisSoftMax": 0.01,
             "thresholdsStyle": {
-              "mode": "line+area"
+              "mode": "dashed"
             }
           },
           "thresholds": {
@@ -427,6 +430,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "s",
+          "min": 0,
           "custom": {
             "lineWidth": 2,
             "fillOpacity": 10,
@@ -483,12 +487,14 @@
       "fieldConfig": {
         "defaults": {
           "unit": "s",
+          "min": 0,
           "custom": {
             "lineWidth": 2,
             "fillOpacity": 10,
             "showPoints": "never",
+            "axisSoftMax": 70,
             "thresholdsStyle": {
-              "mode": "line+area"
+              "mode": "dashed"
             }
           },
           "thresholds": {
@@ -546,6 +552,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "none",
+          "min": 0,
           "custom": {
             "lineWidth": 2,
             "fillOpacity": 10,
@@ -593,6 +600,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "bytes",
+          "min": 0,
           "custom": {
             "lineWidth": 2,
             "fillOpacity": 10,
@@ -632,7 +640,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "{namespace=\"$namespace\", container=\"app\"} | json | log_level=~\"WARN|ERROR\""
+          "expr": "{namespace=\"$namespace\", container=\"app\"} | json | log_level=~\"WARN|ERROR\" | line_format \"{{.log_level}}  {{.message}}\""
         }
       ],
       "options": {
@@ -663,7 +671,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "{namespace=\"$namespace\", container=\"app\"} |= \"Import job\""
+          "expr": "{namespace=\"$namespace\", container=\"app\"} |= \"Import job\" | json | line_format \"{{.message}}\""
         }
       ],
       "options": {
