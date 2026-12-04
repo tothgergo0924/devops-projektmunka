@@ -1,0 +1,7 @@
+# Prod. A release is a manual commit: copy the image tag and digest that already run on
+# staging (values-staging.yaml) to here.
+image:
+  tag: ""
+  digest: ""
+
+nodePort: 30082

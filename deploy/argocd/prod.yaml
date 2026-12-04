@@ -1,0 +1,24 @@
+# Argo CD keeps the prod namespace equal to the main branch.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kiadasfigyelo-prod
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/tothgergo0924/devops-projektmunka.git
+    targetRevision: main
+    path: deploy/kiadasfigyelo
+    helm:
+      releaseName: kiadasfigyelo
+      valueFiles:
+        - values-prod.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: prod
+  syncPolicy:
+    automated:
+      enabled: true
+      prune: true    # what is removed from Git is removed from the cluster
+      selfHeal: true # manual changes in the cluster are reverted

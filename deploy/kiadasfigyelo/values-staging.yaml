@@ -1,0 +1,7 @@
+# Staging. The CI pipeline (deploy-staging job) writes the new image here after every
+# green build on main; Argo CD then rolls it out.
+image:
+  tag: ""
+  digest: ""
+
+nodePort: 30081

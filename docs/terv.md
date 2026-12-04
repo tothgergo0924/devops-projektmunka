@@ -51,7 +51,7 @@ böngésző (Angular 21) ──► Spring Boot alkalmazás (2 példány) ──�
 | Tesztek és CI (9) | Egységtesztek; integrációs tesztek Testcontainersszel (mind a 25 minta a manifest alapján, plusz a megszakított import folytatása); Angular-tesztek; e2e-szkript (`tests/e2e.py`) a futó rendszer ellen; GitHub Actions | Zöld CI-futások, tesztriportok |
 | Artifact, biztonság, SBOM, titok (7) | Az image a GHCR-be kerül commit-azonosítós taggel, a telepítés digestre hivatkozik; Trivy sérülékenység-vizsgálat (HIGH/CRITICAL esetén bukik) és SBOM; Gitleaks; titok nincs a Gitben | CI-artifactok, scan-riport |
 | Telepítés, környezetek, rollback (9) | Helm chart; `staging` és `prod` saját adatbázissal és values-fájllal; fokozatos csere readiness probe-bal; visszaállítás `git revert`-tel | Kipróbált verzióváltás és visszaállítás |
-| CD/GitOps (5) | Az Argo CD figyeli a repót. Main ágra push után a CI beírja az új image-digestet a staging values-ba; a prodba PR-ral kerül | Argo CD history, selfHeal-próba |
+| CD/GitOps (5) | Az Argo CD figyeli a repót. Main ágra push után a CI beírja az új image-digestet a staging values-ba; a prodba egy kézi commit viszi át ugyanazt a digestet. Pull request nincs, a kaput a CI adja | Argo CD history, selfHeal-próba |
 | IaC és konfiguráció (5) | OpenTofu: kind klaszter, Argo CD, namespace-ek, titkok. Ansible: a szükséges eszközök telepítése rögzített verzióval | `tofu plan`, második Ansible-futás `changed=0` |
 | Megfigyelhetőség (7) | Prometheus-metrikák, Grafana-dashboard, JSON-logok Lokiban; 2 SLO és 2 riasztás | Képernyőképek, `docs/megfigyelhetoseg.md` |
 | Megbízhatóság (4) | k6-terhelés; két kipróbált kísérlet: (1) egy példány leállítása import közben, (2) hibás kiadás, majd `git revert` | `docs/helyreallitas.md` mért eredményekkel |
@@ -87,12 +87,11 @@ compose.yaml  Dockerfile  pom.xml  mvnw  README.md
 
 | Mikor | Mi |
 |---|---|
-| nov. 30. – dec. 3. | Backend és tesztek, Compose |
-| dec. 4. | Angular felület, e2e-szkript |
-| dec. 5–6. | CI: build, tesztek, image, Trivy, SBOM, Gitleaks |
-| dec. 7–8. | Helm, OpenTofu, Ansible, Argo CD, staging/prod |
-| dec. 9–10. | Prometheus, Grafana, Loki, SLO |
-| dec. 11–12. | k6, a két kísérlet, dokumentáció |
+| nov. 30. – dec. 4. | Backend, tesztek, Compose, Angular felület, e2e, CI (kész) |
+| dec. 5–7. | Helm, OpenTofu, Ansible, Argo CD, staging/prod |
+| dec. 8–9. | Prometheus, Grafana, Loki, SLO |
+| dec. 10–11. | k6, a két kísérlet |
+| dec. 12. | Dokumentáció, ellenőrzés tiszta környezetben |
 | dec. 13. | Csak tartalék |
 
 Eszközverziók (a c3–c5 challenge-ekből): Java 21, Spring Boot 4, Angular 21, PostgreSQL 17,

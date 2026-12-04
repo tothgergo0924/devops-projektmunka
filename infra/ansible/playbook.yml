@@ -1,0 +1,91 @@
+# Installs the tools of the Kubernetes environment with pinned versions and checked
+# SHA-256 sums: kind, kubectl, Helm and OpenTofu.
+#
+#   ansible-playbook -i infra/ansible/inventory.ini infra/ansible/playbook.yml -K
+#
+# A second run changes nothing (changed=0).
+- name: Tools for the Kubernetes environment
+  hosts: localhost
+  become: true
+  vars:
+    kind_version: v0.33.0
+    kubectl_version: v1.34.1
+    helm_version: v4.3.0
+    tofu_version: 1.12.6
+    tools_dir: /opt/devops-tools
+    arch: "{{ {'x86_64': 'amd64', 'aarch64': 'arm64'}[ansible_facts['architecture']] }}"
+
+  tasks:
+    - name: Docker is reachable (Docker Desktop with WSL integration)
+      ansible.builtin.command: docker info
+      become: false
+      changed_when: false
+
+    - name: Unzip (for the OpenTofu archive)
+      ansible.builtin.apt:
+        name: unzip
+        update_cache: true
+        cache_valid_time: 86400
+
+    - name: kind
+      ansible.builtin.get_url:
+        url: "https://github.com/kubernetes-sigs/kind/releases/download/{{ kind_version }}/kind-linux-{{ arch }}"
+        checksum: "sha256:https://github.com/kubernetes-sigs/kind/releases/download/{{ kind_version }}/kind-linux-{{ arch }}.sha256sum"
+        dest: /usr/local/bin/kind
+        mode: "0755"
+
+    - name: kubectl
+      ansible.builtin.get_url:
+        url: "https://dl.k8s.io/release/{{ kubectl_version }}/bin/linux/{{ arch }}/kubectl"
+        checksum: "sha256:https://dl.k8s.io/release/{{ kubectl_version }}/bin/linux/{{ arch }}/kubectl.sha256"
+        dest: /usr/local/bin/kubectl
+        mode: "0755"
+
+    # Helm and OpenTofu come as archives: each version is unpacked into its own directory,
+    # and /usr/local/bin links to the pinned one.
+    - name: Directories of the unpacked versions
+      ansible.builtin.file:
+        path: "{{ tools_dir }}/{{ item }}"
+        state: directory
+        mode: "0755"
+      loop:
+        - "helm-{{ helm_version }}"
+        - "tofu-{{ tofu_version }}"
+
+    - name: Helm – download
+      ansible.builtin.get_url:
+        url: "https://get.helm.sh/helm-{{ helm_version }}-linux-{{ arch }}.tar.gz"
+        checksum: "sha256:https://get.helm.sh/helm-{{ helm_version }}-linux-{{ arch }}.tar.gz.sha256sum"
+        dest: "{{ tools_dir }}/helm-{{ helm_version }}.tar.gz"
+        mode: "0644"
+
+    - name: Helm – unpack
+      ansible.builtin.unarchive:
+        src: "{{ tools_dir }}/helm-{{ helm_version }}.tar.gz"
+        dest: "{{ tools_dir }}/helm-{{ helm_version }}"
+        remote_src: true
+        extra_opts: [--strip-components=1]
+        creates: "{{ tools_dir }}/helm-{{ helm_version }}/helm"
+
+    - name: OpenTofu – download
+      ansible.builtin.get_url:
+        url: "https://github.com/opentofu/opentofu/releases/download/v{{ tofu_version }}/tofu_{{ tofu_version }}_linux_{{ arch }}.zip"
+        checksum: "sha256:https://github.com/opentofu/opentofu/releases/download/v{{ tofu_version }}/tofu_{{ tofu_version }}_SHA256SUMS"
+        dest: "{{ tools_dir }}/tofu-{{ tofu_version }}.zip"
+        mode: "0644"
+
+    - name: OpenTofu – unpack
+      ansible.builtin.unarchive:
+        src: "{{ tools_dir }}/tofu-{{ tofu_version }}.zip"
+        dest: "{{ tools_dir }}/tofu-{{ tofu_version }}"
+        remote_src: true
+        creates: "{{ tools_dir }}/tofu-{{ tofu_version }}/tofu"
+
+    - name: Links in /usr/local/bin
+      ansible.builtin.file:
+        src: "{{ item.src }}"
+        dest: "/usr/local/bin/{{ item.name }}"
+        state: link
+      loop:
+        - { name: helm, src: "{{ tools_dir }}/helm-{{ helm_version }}/helm" }
+        - { name: tofu, src: "{{ tools_dir }}/tofu-{{ tofu_version }}/tofu" }

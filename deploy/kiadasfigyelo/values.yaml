@@ -1,0 +1,25 @@
+# Defaults. The environment files (values-staging.yaml, values-prod.yaml) override them.
+
+image:
+  repository: ghcr.io/tothgergo0924/kiadasfigyelo
+  tag: ""      # informational only (shown as the pods' version label)
+  digest: ""   # what the cluster pulls: repository@digest
+
+replicas: 2
+
+# Published on localhost by the kind cluster (see infra/tofu/main.tf).
+nodePort: 30081
+
+# Extra environment variables for the application, e.g. EXPENSE_IMPORT_PARTDELAY: 200ms
+env: {}
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 512Mi
+  limits:
+    memory: 768Mi
+
+postgres:
+  image: postgres:17
+  storage: 2Gi

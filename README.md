@@ -4,7 +4,7 @@ Személyes költségkövető: a bankszámla CSV-exportjának feltöltése után 
 feldolgozza a tételeket, kiszűri a duplikátumokat, szabályok alapján kategorizál, és havi
 összesítőt mutat. DevOps projektmunka; a terv a [`docs/terv.md`](docs/terv.md) fájlban van.
 
-> Készül. A README a projekt előrehaladtával bővül (klaszter, CI, megfigyelhetőség).
+> Készül. A README a projekt előrehaladtával bővül (megfigyelhetőség, kísérletek).
 
 ## Futtatás helyben
 
@@ -46,11 +46,70 @@ A `.github/workflows/ci.yml` minden push és pull request után lefut:
 
 | Job | Mit csinál |
 |---|---|
-| `test` | `mvnw verify` (frontend + backend, egység- és Testcontainers-tesztek), mintafájlok ellenőrzése |
-| `security` | Gitleaks a teljes Git-történetre; Trivy a Maven/npm függőségekre és a Dockerfile-ra (javítható HIGH/CRITICAL esetén bukik); SBOM a forrásról |
+| `test` | `mvnw verify` (frontend + backend, egység- és Testcontainers-tesztek), mintafájlok ellenőrzése, a Helm chart ellenőrzése mindkét környezetre |
+| `security` | Gitleaks a teljes Git-történetre; Trivy a függőségekre (Maven, npm) és a konfigurációra (Dockerfile, Helm chart, OpenTofu), HIGH/CRITICAL esetén bukik; SBOM a forrásról |
 | `image` | Image build; Trivy-kapu az image-re; SBOM az image-ről; e2e-teszt a kész image ellen (Compose); main ágon push a GHCR-be `sha-<commit>` taggel |
+| `deploy-staging` | Csak main ágon: az új image tagjét és digestjét beírja a `deploy/kiadasfigyelo/values-staging.yaml`-ba, és commitolja (GitOps) |
 
-Az SBOM-ok (CycloneDX) és a tesztriportok a futás artifactjai között tölthetők le.
+Az SBOM-ok (CycloneDX) és a tesztriportok a futás artifactjai között tölthetők le. A `docs/`
+mappa, a README és a környezetek values-fájljainak változása nem indít új buildet.
+
+## Kubernetes: staging és prod
+
+Egy helyi kind klaszterben két namespace fut (`staging`, `prod`), mindkettőben az alkalmazás
+két példányban és saját PostgreSQL. A kívánt állapot a Gitben van, az Argo CD tartja vele
+szinkronban a klasztert.
+
+| Mit | Hol | Mivel |
+|---|---|---|
+| Eszközök: kind, kubectl, Helm, OpenTofu | `infra/ansible/` | Ansible |
+| Klaszter, namespace-ek, adatbázisjelszavak, Argo CD | `infra/tofu/` | OpenTofu |
+| Alkalmazás és adatbázis | `deploy/kiadasfigyelo/` | Helm chart, környezetenként egy values-fájl |
+| A két Argo CD alkalmazás | `deploy/argocd/` | Argo CD |
+
+**Indítás.** Előfeltétel: WSL 2 (Ubuntu 24.04), Docker Desktop WSL-integrációval, a Dockernek
+legalább 8 GB memória. Az Ansible csak Linuxon fut, ezért ezt a részt a WSL-terminálban kell
+futtatni, a repó mappájában (például `cd /mnt/c/Users/<név>/Desktop/DEVOPS/devops-projektmunka`):
+
+```bash
+# 1. Ansible (egyszer), utána nyiss új terminált
+sudo apt update && sudo apt install -y pipx
+pipx install ansible-core==2.21.4 && pipx ensurepath
+
+# 2. Az eszközök rögzített verzióval; az ismételt futás nem változtat semmit (changed=0)
+ansible-playbook -i infra/ansible/inventory.ini infra/ansible/playbook.yml -K
+
+# 3. Klaszter, namespace-ek, generált adatbázisjelszavak, Argo CD és a két alkalmazás
+cd infra/tofu && tofu init && tofu apply
+```
+
+| Cím | Mi |
+|---|---|
+| <http://localhost:8081> | staging |
+| <http://localhost:8082> | prod |
+| <http://localhost:8090> | Argo CD, felhasználó: `admin`, jelszó: lásd lent |
+
+Ellenőrzés telepítés után: `python3 tests/e2e.py --base-url http://localhost:8081 --smoke`.
+
+**Kiadás.**
+
+- *Staging, automatikusan:* main-push után, ha a CI zöld, a `deploy-staging` job commitolja az
+  új image-et a `values-staging.yaml`-ba. Az Argo CD egy percen belül észreveszi, és
+  fokozatosan lecseréli a podokat: az új pod csak akkor kap forgalmat, ha kész, a régi csak
+  utána áll le.
+- *Prod, kézzel:* a staging-en bevált `tag` és `digest` értéket átmásolod a
+  `values-prod.yaml`-ba, majd commit és push. Ez a commit nem indít CI-t.
+- Mivel a CI is commitol a main ágra, push előtt: `git pull --rebase`.
+
+**Visszaállítás.** A hibás kiadást hozó commitot visszavonod (`git revert <commit>`, majd push):
+stagingnél ez a CI `deploy(staging): sha-…` commitja, prodnál a saját kiadási commitod. Az
+Argo CD visszaállítja az előző image-et, új build nélkül.
+
+**Titkok.** Az adatbázisjelszavakat az OpenTofu generálja; csak a klaszterben (Secret) és a
+helyi, git-ignorált state-fájlban vannak meg. Az Argo CD admin-jelszavát az Argo CD generálja:
+`kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d`
+
+**Lebontás.** `cd infra/tofu && tofu destroy`
 
 ## Szerkezet
 
@@ -61,4 +120,6 @@ Az SBOM-ok (CycloneDX) és a tesztriportok a futás artifactjai között tölthe
 | `samples/` | CSV-mintafájlok és az elvárt eredmények (`manifest.json`) |
 | `tests/` | `e2e.py`: végponttól végpontig tartó ellenőrzés a futó rendszer ellen |
 | `tools/` | `gen_csv.py`: a mintafájlok generátora |
+| `deploy/` | Helm chart a környezetek values-fájljaival; Argo CD alkalmazások |
+| `infra/` | OpenTofu (klaszter, Argo CD, titkok), Ansible (eszközök) |
 | `docs/` | Terv, CSV-formátum |

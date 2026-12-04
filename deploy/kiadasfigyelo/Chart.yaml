@@ -1,0 +1,5 @@
+apiVersion: v2
+name: kiadasfigyelo
+description: Kiadásfigyelő – the Spring Boot application and its PostgreSQL database in one namespace
+type: application
+version: 0.1.0
