@@ -18,7 +18,7 @@ resource "helm_release" "monitoring" {
   repository = "https://prometheus-community.github.io/helm-charts"
   chart      = "kube-prometheus-stack"
   version    = "94.2.2"
-  timeout    = 900
+  timeout    = 1800 # the first start downloads many images; on a slow network this takes long
 
   values = [file("${path.module}/../../deploy/monitoring/kube-prometheus-stack.yaml")]
 
@@ -32,6 +32,7 @@ resource "helm_release" "loki" {
   name      = "loki"
   namespace = kubernetes_namespace_v1.monitoring.metadata[0].name
   chart     = "${path.module}/../../deploy/monitoring/loki"
+  timeout   = 900
 }
 
 resource "helm_release" "alloy" {
@@ -40,6 +41,7 @@ resource "helm_release" "alloy" {
   repository = "https://grafana.github.io/helm-charts"
   chart      = "alloy"
   version    = "1.12.1"
+  timeout    = 900
 
   values     = [file("${path.module}/../../deploy/monitoring/alloy.yaml")]
   depends_on = [helm_release.loki]
