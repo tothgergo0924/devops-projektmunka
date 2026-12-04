@@ -162,6 +162,20 @@ def flow_isolation(base_url: str, timeout: float) -> None:
         check(status == 404, "isolation: other user's job is 404", f"status {status}")
 
 
+def wait_until_ready(base_url: str, timeout: float) -> None:
+    """The application may still be starting (e.g. right after `docker compose up`)."""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        try:
+            status, text = Client(base_url).request("GET", "/actuator/health/readiness")
+            if status == 200 and '"UP"' in text:
+                return
+        except OSError:
+            pass
+        time.sleep(2)
+    check(False, "application becomes ready", f"not ready within {timeout:.0f} s")
+
+
 def basics(base_url: str) -> None:
     status, text = Client(base_url).request("GET", "/")
     check(status == 200 and "<app-root>" in text, "frontend is served", f"status {status}")
@@ -180,6 +194,9 @@ def main() -> int:
     parser.add_argument("--timeout", type=float, default=120, help="seconds to wait for one import")
     args = parser.parse_args()
 
+    wait_until_ready(args.base_url, args.timeout)
+    if FAILURES:
+        return 1
     basics(args.base_url)
     flow_import(args.base_url, args.timeout)
     flow_rejected_file(args.base_url)

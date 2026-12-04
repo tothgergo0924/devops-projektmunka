@@ -24,11 +24,11 @@ describe('App', () => {
   });
 
   it('logging out clears the stored credentials', () => {
-    sessionStorage.setItem('kiadasfigyelo.token', 'x');
+    sessionStorage.setItem('kiadasfigyelo.basic', 'x');
     const auth = TestBed.inject(AuthService);
     auth.logout();
     expect(auth.loggedIn()).toBe(false);
-    expect(sessionStorage.getItem('kiadasfigyelo.token')).toBeNull();
+    expect(sessionStorage.getItem('kiadasfigyelo.basic')).toBeNull();
   });
 });
 

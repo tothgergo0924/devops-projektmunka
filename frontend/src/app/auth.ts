@@ -3,8 +3,9 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { Observable, catchError, map, throwError } from 'rxjs';
 
-const TOKEN_KEY = 'kiadasfigyelo.token';
-const USER_KEY = 'kiadasfigyelo.user';
+// sessionStorage entries: the Base64 credentials and the username.
+const STORED_BASIC = 'kiadasfigyelo.basic';
+const STORED_NAME = 'kiadasfigyelo.name';
 
 /** "user:password" in Base64, as HTTP Basic expects it (UTF-8, so accented passwords work too). */
 export function basicToken(username: string, password: string): string {
@@ -22,8 +23,8 @@ export function basicToken(username: string, password: string): string {
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
-  private readonly token = signal<string | null>(sessionStorage.getItem(TOKEN_KEY));
-  readonly username = signal<string | null>(sessionStorage.getItem(USER_KEY));
+  private readonly token = signal<string | null>(sessionStorage.getItem(STORED_BASIC));
+  readonly username = signal<string | null>(sessionStorage.getItem(STORED_NAME));
   readonly loggedIn = computed(() => this.token() !== null);
 
   header(): string | null {
@@ -44,15 +45,15 @@ export class AuthService {
   }
 
   logout(): void {
-    sessionStorage.removeItem(TOKEN_KEY);
-    sessionStorage.removeItem(USER_KEY);
+    sessionStorage.removeItem(STORED_BASIC);
+    sessionStorage.removeItem(STORED_NAME);
     this.token.set(null);
     this.username.set(null);
   }
 
   private store(token: string, username: string): void {
-    sessionStorage.setItem(TOKEN_KEY, token);
-    sessionStorage.setItem(USER_KEY, username);
+    sessionStorage.setItem(STORED_BASIC, token);
+    sessionStorage.setItem(STORED_NAME, username);
     this.token.set(token);
     this.username.set(username);
   }

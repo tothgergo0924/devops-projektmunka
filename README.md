@@ -40,6 +40,18 @@ A frontend önálló fejlesztéséhez (`frontend` mappában): `npm install --leg
 portra továbbítja (`proxy.conf.json`). A kapcsolóra az npm 10 egy peer-függőség-feloldási
 hibája miatt van szükség.
 
+## CI (GitHub Actions)
+
+A `.github/workflows/ci.yml` minden push és pull request után lefut:
+
+| Job | Mit csinál |
+|---|---|
+| `test` | `mvnw verify` (frontend + backend, egység- és Testcontainers-tesztek), mintafájlok ellenőrzése |
+| `security` | Gitleaks a teljes Git-történetre; Trivy a Maven/npm függőségekre és a Dockerfile-ra (javítható HIGH/CRITICAL esetén bukik); SBOM a forrásról |
+| `image` | Image build; Trivy-kapu az image-re; SBOM az image-ről; e2e-teszt a kész image ellen (Compose); main ágon push a GHCR-be `sha-<commit>` taggel |
+
+Az SBOM-ok (CycloneDX) és a tesztriportok a futás artifactjai között tölthetők le.
+
 ## Szerkezet
 
 | Mappa | Tartalom |

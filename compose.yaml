@@ -19,6 +19,8 @@ services:
 
   app:
     build: .
+    # The CI sets APP_IMAGE to the image it has just built, so that exact image is tested.
+    image: ${APP_IMAGE:-kiadasfigyelo:local}
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/expense
       SPRING_DATASOURCE_USERNAME: expense

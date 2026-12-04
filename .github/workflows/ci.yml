@@ -1,0 +1,144 @@
+# CI: every push and pull request is built and tested; main also publishes the image.
+#
+#   test ──────┐
+#              ├──► image: build → Trivy gate → SBOM → e2e (Compose) → push to GHCR (main only)
+#   security ──┘
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/kiadasfigyelo
+  # Same pinned scanner image as in the course labs (c3).
+  TRIVY: aquasec/trivy@sha256:086971aaf400beebd94e8300fd8ea623774419597169156cec56eec5b00dfb1e
+  GITLEAKS: ghcr.io/gitleaks/gitleaks:v8.28.0
+
+jobs:
+  test:
+    name: Build and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Sample files match their generator
+        run: python3 tools/gen_csv.py samples --check
+
+      # Frontend: npm ci, build, Vitest. Backend: unit tests and Testcontainers integration tests.
+      - name: Maven verify
+        run: ./mvnw -B -ntp verify
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: backend/target/surefire-reports/
+
+  security:
+    name: Secrets, dependencies, configuration
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # Gitleaks checks every commit, not only the last one
+
+      - name: Gitleaks – no secrets in the Git history
+        # Runs as the runner's user, so Git accepts the mounted repository as safe.
+        run: docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/repo" "$GITLEAKS" git /repo --redact --verbose
+
+      # Blocks on HIGH/CRITICAL findings that have a fix; the rest is reported in the SBOM job output.
+      - name: Trivy – dependencies (Maven, npm) and Dockerfile
+        run: >
+          docker run --rm -v "$PWD:/src" -v "$HOME/.cache/trivy:/root/.cache/trivy" "$TRIVY"
+          fs --scanners vuln,misconfig --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 /src
+
+      - name: SBOM of the source (CycloneDX)
+        run: >
+          docker run --rm -v "$PWD:/src" -v "$HOME/.cache/trivy:/root/.cache/trivy" "$TRIVY"
+          fs --format cyclonedx --output /src/sbom-source.cdx.json /src
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom-source
+          path: sbom-source.cdx.json
+
+  image:
+    name: Image, scan, SBOM, end-to-end test
+    needs: [test, security]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write # push to GHCR (main only)
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build the image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: kiadasfigyelo:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+
+      - name: Trivy – image (blocks on fixable HIGH/CRITICAL)
+        run: >
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$HOME/.cache/trivy:/root/.cache/trivy" "$TRIVY"
+          image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 kiadasfigyelo:ci
+
+      - name: SBOM of the image (CycloneDX)
+        run: >
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:/out" -v "$HOME/.cache/trivy:/root/.cache/trivy" "$TRIVY"
+          image --format cyclonedx --output /out/sbom-image.cdx.json kiadasfigyelo:ci
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom-image
+          path: sbom-image.cdx.json
+
+      # The user flows against the image that will be published (a throwaway password per run).
+      - name: End-to-end test (Docker Compose)
+        env:
+          APP_IMAGE: kiadasfigyelo:ci
+        run: |
+          export POSTGRES_PASSWORD="$(openssl rand -hex 16)"
+          docker compose up -d
+          python3 tests/e2e.py --timeout 120
+
+      - name: Application logs
+        if: failure()
+        run: docker compose logs --no-color app
+
+      - name: Push to GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          tag="$IMAGE:sha-${GITHUB_SHA::7}"
+          docker tag kiadasfigyelo:ci "$tag"
+          docker push "$tag"
+          digest="$(docker inspect --format '{{index .RepoDigests 0}}' "$tag")"
+          echo "Published: \`$digest\`" >> "$GITHUB_STEP_SUMMARY"
