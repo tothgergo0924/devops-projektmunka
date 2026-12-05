@@ -4,3 +4,5 @@ image:
   tag: "sha-fa421bf"
   digest: "sha256:8fd8253dd734a65df867eac61cb64dd890fe6889cb0da31da2938ee6ca694679"
 nodePort: 30081
+env:
+  SPRING_DATASOURCE_HIKARI_READONLY: 'true'
