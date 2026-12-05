@@ -1,6 +1,6 @@
 # Staging. The CI pipeline (deploy-staging job) writes the new image here after every
 # green build on main; Argo CD then rolls it out.
 image:
-  tag: "sha-fa421bf"
-  digest: "sha256:8fd8253dd734a65df867eac61cb64dd890fe6889cb0da31da2938ee6ca694679"
+  tag: "sha-2994f49"
+  digest: "sha256:69edbad8156ecf48bfc4a06db2d7e51ba5681a0210ee8909d7cedc231a321ce1"
 nodePort: 30081
