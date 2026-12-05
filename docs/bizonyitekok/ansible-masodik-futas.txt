@@ -1,0 +1,53 @@
+
+PLAY [Tools for the Kubernetes environment] ************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [localhost]
+
+TASK [Docker is reachable (Docker Desktop with WSL integration)] ***************
+ok: [localhost]
+
+TASK [Unzip (for the OpenTofu archive)] ****************************************
+ok: [localhost]
+
+TASK [Directories of the tool versions] ****************************************
+ok: [localhost] => (item=kind-v0.33.0)
+ok: [localhost] => (item=kubectl-v1.34.1)
+ok: [localhost] => (item=helm-v4.3.0)
+ok: [localhost] => (item=tofu-1.12.6)
+ok: [localhost] => (item=k6-v1.8.3)
+
+TASK [kind] ********************************************************************
+ok: [localhost]
+
+TASK [kubectl] *****************************************************************
+ok: [localhost]
+
+TASK [Helm – download] *********************************************************
+ok: [localhost]
+
+TASK [Helm – unpack] ***********************************************************
+skipping: [localhost]
+
+TASK [OpenTofu – download] *****************************************************
+ok: [localhost]
+
+TASK [OpenTofu – unpack] *******************************************************
+skipping: [localhost]
+
+TASK [k6 – download] ***********************************************************
+ok: [localhost]
+
+TASK [k6 – unpack] *************************************************************
+skipping: [localhost]
+
+TASK [Links in /usr/local/bin] *************************************************
+ok: [localhost] => (item=kind-v0.33.0/kind)
+ok: [localhost] => (item=kubectl-v1.34.1/kubectl)
+ok: [localhost] => (item=helm-v4.3.0/helm)
+ok: [localhost] => (item=tofu-1.12.6/tofu)
+ok: [localhost] => (item=k6-v1.8.3/k6)
+
+PLAY RECAP *********************************************************************
+localhost                  : ok=10   changed=0    unreachable=0    failed=0    skipped=3    rescued=0    ignored=0   
+

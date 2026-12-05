@@ -2,9 +2,12 @@
 
 Személyes költségkövető: a bankszámla CSV-exportjának feltöltése után a rendszer a háttérben
 feldolgozza a tételeket, kiszűri a duplikátumokat, szabályok alapján kategorizál, és havi
-összesítőt mutat. DevOps projektmunka; a terv a [`docs/terv.md`](docs/terv.md) fájlban van.
+összesítőt mutat. DevOps projektmunka.
 
-> Készül. A README a projekt előrehaladtával bővül (terhelésteszt, kísérletek).
+**Dokumentáció:** [architektúra és döntések](docs/architektura.md) ·
+[megfigyelhetőség](docs/megfigyelhetoseg.md) · [megbízhatóság és helyreállítás](docs/helyreallitas.md) ·
+[AI-használat](docs/ai-hasznalat.md) · [bizonyítékok](docs/bizonyitekok/README.md) ·
+[CSV-formátum](docs/csv-formatum.md)
 
 ## Futtatás helyben
 
@@ -159,6 +162,8 @@ python3 tests/experiments/pod_crash.py samples/perf/perf-1m.csv
 (csak olvasható adatbázis-kapcsolat), a riasztás tüzel, majd `git revert` állítja helyre. Az
 idővonalat a `tests/experiments/watch.py` írja ki 10 másodpercenként.
 
+A kísérletek menete és eredménye: [docs/helyreallitas.md](docs/helyreallitas.md).
+
 ## Szerkezet
 
 | Mappa | Tartalom |
@@ -166,8 +171,8 @@ idővonalat a `tests/experiments/watch.py` írja ki 10 másodpercenként.
 | `frontend/` | Angular 21 felület (Maven-modulként buildelve) |
 | `backend/` | Spring Boot alkalmazás és tesztjei |
 | `samples/` | CSV-mintafájlok és az elvárt eredmények (`manifest.json`) |
-| `tests/` | `e2e.py`: végponttól végpontig tartó ellenőrzés a futó rendszer ellen |
+| `tests/` | `e2e.py` (végponttól végpontig), `load/` (k6-terhelés), `experiments/` (a két kísérlet) |
 | `tools/` | `gen_csv.py`: a mintafájlok generátora |
 | `deploy/` | Helm chart a környezetek values-fájljaival; Argo CD alkalmazások; monitoring-beállítások és dashboard |
 | `infra/` | OpenTofu (klaszter, Argo CD, monitoring, titkok), Ansible (eszközök) |
-| `docs/` | Terv, CSV-formátum |
+| `docs/` | Architektúra, megfigyelhetőség, helyreállítás, AI-használat, CSV-formátum, bizonyítékok |

@@ -1,0 +1,20 @@
+kind_cluster.this: Refreshing state... [id=kiadasfigyelo-kindest/node:v1.34.11@sha256:44e222ee2132dab25ff87301682f89eb82c7880ea3a1bf543bfe9708fd08d67d]
+random_password.grafana: Refreshing state... [id=none]
+random_password.db["prod"]: Refreshing state... [id=none]
+random_password.db["staging"]: Refreshing state... [id=none]
+kubernetes_namespace_v1.env["prod"]: Refreshing state... [id=prod]
+kubernetes_namespace_v1.env["staging"]: Refreshing state... [id=staging]
+kubernetes_namespace_v1.monitoring: Refreshing state... [id=monitoring]
+kubernetes_secret_v1.db["staging"]: Refreshing state... [id=staging/db-credentials]
+kubernetes_secret_v1.db["prod"]: Refreshing state... [id=prod/db-credentials]
+kubernetes_config_map_v1.dashboard: Refreshing state... [id=monitoring/kiadasfigyelo-dashboard]
+helm_release.argocd: Refreshing state... [id=argocd]
+helm_release.loki: Refreshing state... [id=loki]
+helm_release.monitoring: Refreshing state... [id=monitoring]
+helm_release.alloy: Refreshing state... [id=alloy]
+helm_release.argocd_apps: Refreshing state... [id=argocd-apps]
+
+No changes. Your infrastructure matches the configuration.
+
+OpenTofu has compared your real infrastructure against your configuration and
+found no differences, so no changes are needed.

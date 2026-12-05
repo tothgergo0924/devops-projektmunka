@@ -1,0 +1,7 @@
+19:30:45
+deployment.apps/kiadasfigyelo scaled
+NAME            READY   UP-TO-DATE   AVAILABLE   AGE
+kiadasfigyelo   2/1     2            2           19h
+19:31:16
+NAME            READY   UP-TO-DATE   AVAILABLE   AGE
+kiadasfigyelo   2/2     2            2           19h
