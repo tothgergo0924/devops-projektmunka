@@ -62,7 +62,7 @@ szinkronban a klasztert.
 
 | Mit | Hol | Mivel |
 |---|---|---|
-| Eszközök: kind, kubectl, Helm, OpenTofu | `infra/ansible/` | Ansible |
+| Eszközök: kind, kubectl, Helm, OpenTofu, k6 | `infra/ansible/` | Ansible |
 | Klaszter, namespace-ek, adatbázisjelszavak, Argo CD | `infra/tofu/` | OpenTofu |
 | Alkalmazás és adatbázis | `deploy/kiadasfigyelo/` | Helm chart, környezetenként egy values-fájl |
 | A két Argo CD alkalmazás | `deploy/argocd/` | Argo CD |
@@ -133,6 +133,31 @@ hibáit.
 
 A klaszterben az alkalmazás JSON-formátumban (ECS) logol, így a Lokiban mezők szerint lehet
 szűrni, például: `{namespace="staging", container="app"} | json | log_level="ERROR"`.
+
+## Terheléses teszt és kísérletek
+
+A parancsok WSL-ben, a repó gyökeréből futnak, miközben a klaszter fut.
+
+**Terhelés (k6).** Másodpercenként 5 oldalletöltés és 2 másodpercenként egy kis import (207 sor).
+A k6-ot az Ansible telepíti. A végén ellenőrzi, hogy a hibás kérések aránya 0,5% alatt maradt
+(1. SLO), és hogy a kérések 95%-a 1 s-on belül válaszolt.
+
+```bash
+k6 run -q -e DURATION=5m tests/load/load.js     # prodra: -e BASE_URL=http://localhost:8082
+```
+
+**1. kísérlet: összeomlás import közben.** A szkript feltölt egy 1 milliós fájlt, és amikor
+az import fut, SIGKILL-lel leállítja annak a podnak a Java-folyamatát, amelyik feldolgozza. Méri,
+mikor veszi át egy másik példány, és a végén összeveti a tárolt sorokat a várt számokkal.
+
+```bash
+python3 tools/gen_csv.py perf --rows 1000000 --out samples/perf/perf-1m.csv
+python3 tests/experiments/pod_crash.py samples/perf/perf-1m.csv
+```
+
+**2. kísérlet: hibás kiadás és visszaállítás.** A stagingre egy hibás konfiguráció kerül
+(csak olvasható adatbázis-kapcsolat), a riasztás tüzel, majd `git revert` állítja helyre. Az
+idővonalat a `tests/experiments/watch.py` írja ki 10 másodpercenként.
 
 ## Szerkezet
 

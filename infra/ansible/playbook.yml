@@ -1,5 +1,5 @@
 # Installs the tools of the Kubernetes environment with pinned versions and checked
-# SHA-256 sums: kind, kubectl, Helm and OpenTofu.
+# SHA-256 sums: kind, kubectl, Helm, OpenTofu and k6 (load test).
 #
 #   ansible-playbook -i infra/ansible/inventory.ini infra/ansible/playbook.yml -K
 #
@@ -12,6 +12,7 @@
     kubectl_version: v1.34.1
     helm_version: v4.3.0
     tofu_version: 1.12.6
+    k6_version: v1.8.3
     tools_dir: /opt/devops-tools
     arch: "{{ {'x86_64': 'amd64', 'aarch64': 'arm64'}[ansible_facts['architecture']] }}"
 
@@ -40,6 +41,7 @@
         - "kubectl-{{ kubectl_version }}"
         - "helm-{{ helm_version }}"
         - "tofu-{{ tofu_version }}"
+        - "k6-{{ k6_version }}"
 
     - name: kind
       ansible.builtin.get_url:
@@ -84,6 +86,21 @@
         remote_src: true
         creates: "{{ tools_dir }}/tofu-{{ tofu_version }}/tofu"
 
+    - name: k6 – download
+      ansible.builtin.get_url:
+        url: "https://github.com/grafana/k6/releases/download/{{ k6_version }}/k6-{{ k6_version }}-linux-{{ arch }}.tar.gz"
+        checksum: "sha256:https://github.com/grafana/k6/releases/download/{{ k6_version }}/k6-{{ k6_version }}-checksums.txt"
+        dest: "{{ tools_dir }}/k6-{{ k6_version }}.tar.gz"
+        mode: "0644"
+
+    - name: k6 – unpack
+      ansible.builtin.unarchive:
+        src: "{{ tools_dir }}/k6-{{ k6_version }}.tar.gz"
+        dest: "{{ tools_dir }}/k6-{{ k6_version }}"
+        remote_src: true
+        extra_opts: [--strip-components=1]
+        creates: "{{ tools_dir }}/k6-{{ k6_version }}/k6"
+
     - name: Links in /usr/local/bin
       ansible.builtin.file:
         src: "{{ tools_dir }}/{{ item }}"
@@ -95,3 +112,4 @@
         - "kubectl-{{ kubectl_version }}/kubectl"
         - "helm-{{ helm_version }}/helm"
         - "tofu-{{ tofu_version }}/tofu"
+        - "k6-{{ k6_version }}/k6"

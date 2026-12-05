@@ -1,0 +1,17 @@
+18:36:00  Uploading perf-1m.csv (48 MB)
+18:36:03  Upload done, import job 236
+18:36:17  CRASH: killed the Java process of kiadasfigyelo-7d7b94b65-7zlcm at part 100/1000
+18:37:18  TAKE-OVER 61 s after the crash: attempt 2, continues at part 119/1000
+18:48:18  FINISHED 720 s after the crash: COMPLETED
+
+                                      actual    expected
+status                             COMPLETED   COMPLETED  OK
+total rows                           1000000     1000000  OK
+imported rows                        1000000     1000000  OK
+duplicate rows                             0           0  OK
+error rows                                 0           0  OK
+rows in the database                 1000000     1000000  OK
+distinct rows in the database        1000000     1000000  OK
+
+The crashed pod kiadasfigyelo-7d7b94b65-7zlcm was restarted 9 time(s) by Kubernetes.
+RESULT: PASSED
