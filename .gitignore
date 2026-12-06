@@ -24,6 +24,8 @@ Thumbs.db
 *.tfstate
 *.tfstate.*
 *.tfplan
+# kubeconfig written by the kind provider (contains the cluster's client key)
+infra/tofu/*-config
 crash.log
 
 # --- Generated large test data ----------------------------------------------------

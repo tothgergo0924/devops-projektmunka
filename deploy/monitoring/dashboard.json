@@ -75,6 +75,7 @@
         "defaults": {
           "unit": "percentunit",
           "decimals": 2,
+          "noValue": "nincs forgalom",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -87,7 +88,31 @@
                 "value": 0.995
               }
             ]
-          }
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "nan",
+                "result": {
+                  "text": "nincs forgalom",
+                  "color": "transparent",
+                  "index": 0
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "nincs forgalom",
+                  "color": "transparent",
+                  "index": 1
+                }
+              }
+            }
+          ]
         },
         "overrides": []
       },
@@ -135,6 +160,7 @@
         "defaults": {
           "unit": "percentunit",
           "decimals": 0,
+          "noValue": "nincs forgalom",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -151,7 +177,31 @@
                 "value": 0.5
               }
             ]
-          }
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "nan",
+                "result": {
+                  "text": "nincs forgalom",
+                  "color": "transparent",
+                  "index": 0
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "nincs forgalom",
+                  "color": "transparent",
+                  "index": 1
+                }
+              }
+            }
+          ]
         },
         "overrides": []
       },
@@ -199,6 +249,7 @@
         "defaults": {
           "unit": "percentunit",
           "decimals": 2,
+          "noValue": "nincs forgalom",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -211,7 +262,31 @@
                 "value": 0.99
               }
             ]
-          }
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "nan",
+                "result": {
+                  "text": "nincs forgalom",
+                  "color": "transparent",
+                  "index": 0
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "nincs forgalom",
+                  "color": "transparent",
+                  "index": 1
+                }
+              }
+            }
+          ]
         },
         "overrides": []
       },
@@ -259,6 +334,7 @@
         "defaults": {
           "unit": "none",
           "decimals": 0,
+          "noValue": "nincs forgalom",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -271,7 +347,31 @@
                 "value": 1
               }
             ]
-          }
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "nan",
+                "result": {
+                  "text": "nincs forgalom",
+                  "color": "transparent",
+                  "index": 0
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "nincs forgalom",
+                  "color": "transparent",
+                  "index": 1
+                }
+              }
+            }
+          ]
         },
         "overrides": []
       },

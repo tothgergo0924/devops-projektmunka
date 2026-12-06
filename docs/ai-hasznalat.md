@@ -29,6 +29,7 @@ Semmit nem fogadtam el futtatás nélkül:
 | A monitoring telepítése túllépte az időkorlátot (lassú image-letöltés) | Hosszabb időkorlát; a félkész release-eket kézzel töröltem |
 | A k6 image nem jött le a Docker Hubról | A k6-ot is az Ansible telepíti |
 | Félrevezető dashboard-panel (10 000%-os tengely) és újraindulás-számláló a kísérletszkriptben | Javítva |
+| A kind provider a repó mappájába írta a klaszter kubeconfigját, és ez a kliens-kulccsal együtt bekerült egy commitba. A Gitleaks nem ismerte fel, mert a kulcs base64-kódolású | A fájl git-ignorált lett és kikerült a repóból. A klaszter azóta újraépült, így a régi kulcs érvénytelen; csak a helyi `127.0.0.1` címen volt elérhető |
 
 ## Szabályok
 
