@@ -72,7 +72,7 @@ szinkronban a klasztert.
 
 **Indítás.** Előfeltétel: WSL 2 (Ubuntu 24.04), Docker Desktop WSL-integrációval, a Dockernek
 legalább 8 GB memória. Az Ansible csak Linuxon fut, ezért ezt a részt a WSL-terminálban kell
-futtatni, a repó mappájában (például `cd /mnt/c/Users/<név>/Desktop/DEVOPS/devops-projektmunka`):
+futtatni, a repó mappájában:
 
 ```bash
 # 1. Ansible (egyszer), utána nyiss új terminált
